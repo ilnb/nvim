@@ -113,15 +113,15 @@ return {
 
       return {
         'border-fused',
-        fzf_colors = true,
-        fzf_opts   = {
+        fzf_colors   = true,
+        fzf_opts     = {
           ['--no-scrollbar'] = true,
         },
-        defaults   = {
+        defaults     = {
           -- formatter = 'path.filename_first',
           formatter = 'path.dirname_first',
         },
-        previewers = {
+        previewers   = {
           builtin = {
             extensions = {
               png = img_previewer,
@@ -133,7 +133,7 @@ return {
             ueberzug_scaler = 'fit_contain',
           },
         },
-        ui_select  = function(fzf_opts, items)
+        ui_select    = function(fzf_opts, items)
           return vim.tbl_deep_extend('force', fzf_opts, {
             prompt = ' ',
             winopts = {
@@ -163,7 +163,7 @@ return {
             },
           })
         end,
-        winopts    = {
+        winopts      = {
           width = 0.8,
           -- height = 0.8,
           height = 0.5,
@@ -174,20 +174,29 @@ return {
             scrollchars = { '┃', '' },
           },
         },
-        files      = {
+        colorschemes = {
+          actions = {
+            ['enter'] = function(selected)
+              local name = selected[1]
+              NeoVim.load(name)
+              vim.cmd.colorscheme(name)
+            end
+          }
+        },
+        files        = {
           cwd_prompt = false,
           actions = {
             ['alt-i'] = { actions.toggle_ignore },
             ['alt-h'] = { actions.toggle_hidden },
           },
         },
-        grep       = {
+        grep         = {
           actions = {
             ['alt-i'] = { actions.toggle_ignore },
             ['alt-h'] = { actions.toggle_hidden },
           },
         },
-        lsp        = {
+        lsp          = {
           symbols = {
             symbol_hl = function(s)
               return 'TroubleIcon' .. s
