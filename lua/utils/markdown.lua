@@ -4,12 +4,13 @@ local log = vim.log.levels
 
 local compiler_cmd = 'pandoc'
 
-local function wrap_html(version_file, body)
+local function wrap_html(version_uri, body, base_href)
   local head = [[
   <!DOCTYPE html>
   <html>
   <head>
     <meta charset="utf-8">
+    <base href="]] .. base_href .. [[">
     <title>Markdown Preview</title>
     <style>
       body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; max-width: 850px; margin: 0 auto; padding: 2rem; line-height: 1.6; color: #c9d1d9; background-color: #0d1117; }
@@ -53,7 +54,7 @@ local function wrap_html(version_file, body)
       var currentVersion = null;
       setInterval(function() {
         var script = document.createElement("script");
-        script.src = "]] .. version_file .. [[#" + new Date().getTime();
+        script.src = "]] .. version_uri .. [[#" + new Date().getTime();
         script.onload = function() {
           if (currentVersion === null) {
             currentVersion = window.MARKDOWN_VERSION;
@@ -95,7 +96,6 @@ local function compile_markdown(buffer)
 
   local cmd = { compiler_cmd, buf_path, '-t', 'html', '--mathjax' }
   local html_out = {}
-  local version_filename = vim.fn.fnamemodify(state.version_file, ':t')
 
   vim.fn.jobstart(cmd, {
     stdout_buffered = true,
@@ -109,7 +109,13 @@ local function compile_markdown(buffer)
     on_exit = function(_, code)
       if code == 0 then
         local body = table.concat(html_out, '\n')
-        local html_content = wrap_html(version_filename, body)
+        -- The HTML lives in a temp dir, so relative images/links must resolve
+        -- against the source markdown's directory instead.
+        local base_href = vim.uri_from_fname(vim.fn.fnamemodify(buf_path, ':h')) .. '/'
+        -- Absolute URI so <base href> doesn't redirect the reload poller to
+        -- the markdown's directory (where no version file exists).
+        local version_uri = vim.uri_from_fname(state.version_file)
+        local html_content = wrap_html(version_uri, body, base_href)
 
         local f = io.open(state.tmp_file, 'w')
         if f then
