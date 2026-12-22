@@ -91,42 +91,46 @@ NeoVim.snippets = {
 
 NeoVim.lsp = {
   servers = {
-    -- asm_lsp      = { ft = 'asm' },
-    -- basedpyright = { ft = 'python' },
-    -- ccls         = { ft = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' } },
-    clangd   = { ft = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' } },
-    c3lsp    = { ft = 'c3' },
-    gopls    = { ft = 'go' },
-    pyright  = { ft = 'python' },
-    lua_ls   = { ft = { 'lua', 'nvim-pack' } },
-    nimls    = { ft = 'nim' },
-    -- nixd         = { ft = 'nix' },
-    -- nil_ls       = { ft = 'nix' },
-    ols      = { ft = 'odin' },
-    -- rust_ls      = { ft = 'rust' },
-    serve_d  = { ft = 'd' },
-    tinymist = { ft = 'typst' },
-    -- ts_ls        = { ft = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' } },
-    -- qmlls6        = { ft = { 'qml', 'qmljs' } },
-    zls      = { ft = 'zig' },
+    -- asm_lsp      = 'asm',
+    -- basedpyright = 'python',
+    -- ccls         = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' },
+    clangd   = { 'c', 'objc', 'objcpp', 'cuda' },
+    c3lsp    = 'c3',
+    gopls    = 'go',
+    pyright  = 'python',
+    lua_ls   = { 'lua', 'nvim-pack' },
+    nimls    = 'nim',
+    -- nixd         = 'nix',
+    -- nil_ls       = 'nix',
+    ols      = 'odin',
+    -- rust_ls      = 'rust',
+    serve_d  = 'd',
+    tinymist = 'typst',
+    -- ts_ls        = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
+    -- qmlls6       = { 'qml', 'qmljs' },
+    zls      = 'zig',
   },
 
-  ---@return string[]
-  gen_ft = function()
+  set_ft  = function()
+    local servers = NeoVim.lsp.servers
+    for lsp, fts in pairs(servers) do
+      local ft = type(fts) == 'string' and { fts } or vim.deepcopy(fts)
+      servers[lsp] = { ft = ft }
+    end
+  end,
+
+  gen_ft  = function()
     local ret = {}
     for _, v in pairs(NeoVim.lsp.servers) do
-      if type(v.ft) == 'string' then v.ft = { v.ft } end
       vim.list_extend(ret, v.ft --[[@as table]])
     end
     NeoVim.lsp.ft = ret
-    return ret
   end,
 
   ---@param server string
   ---@return vim.lsp.Config
-  config = function(server)
+  config  = function(server)
     local t = NeoVim.lsp.servers[server]
-    if type(t.ft) == 'string' then t.ft = { t.ft } end
     if not t.opts then
       local ok, cfg = pcall(require, 'lsp.' .. server)
       if not ok then
@@ -159,9 +163,12 @@ NeoVim.lsp = {
   end,
 
   ---@param server string
-  start = function(server)
+  start   = function(server)
     local opts = NeoVim.lsp.config(server)
     if vim.tbl_isempty(opts) then return end
     vim.lsp.start(opts)
   end
 }
+
+NeoVim.lsp.set_ft()
+NeoVim.lsp.gen_ft()
