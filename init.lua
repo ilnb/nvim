@@ -13,7 +13,7 @@ else
 end
 
 local default = 'kanagawa'
-local override = 'gruvbox-material'
+-- local override = 'gruvbox-material'
 local cs = override or default
 NeoVim.color_scheme = cs
 NeoVim.load(cs)

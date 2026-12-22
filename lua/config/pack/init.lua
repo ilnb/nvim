@@ -80,7 +80,7 @@ local order = {
 for _, file in ipairs(order) do
   local ok, mod = pcall(require, 'specs.' .. file)
   if not ok then
-    vim.notify('Error when trying to load ' .. file, log.WARN)
+    vim.notify(('Error when trying to load %s:\n%s'):format(file, mod), log.ERROR)
     goto continue
   end
   if vim.islist(mod) then
