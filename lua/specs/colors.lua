@@ -1,4 +1,5 @@
 ---@diagnostic disable:undefined-doc-name, undefined-field, inject-field, param-type-mismatch
+---@type PackSpec[]
 return {
   {
     'f4z3r/gruvbox-material.nvim',

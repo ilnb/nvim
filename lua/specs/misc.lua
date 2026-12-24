@@ -1,3 +1,4 @@
+---@type PackSpec[]
 return {
   {
     'nvim-mini/mini.surround',

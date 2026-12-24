@@ -48,6 +48,7 @@ local function startup_entry()
   }
 end
 
+---@type PackSpec[]
 return {
   {
     'nvim-lualine/lualine.nvim',

@@ -1,3 +1,4 @@
+---@type PackSpec[]
 return {
   {
     'saghen/blink.cmp',

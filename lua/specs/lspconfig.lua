@@ -1,3 +1,4 @@
+---@type PackSpec[]
 return {
   {
     'SmiteshP/nvim-navic',
