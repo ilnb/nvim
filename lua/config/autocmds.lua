@@ -265,33 +265,55 @@ create('FileType', {
   end
 })
 
--- preserve try catch treesitter highlight in zig
 create('LspTokenUpdate', {
   callback = function(ev)
-    local client = vim.lsp.get_client_by_id(ev.data.client_id)
-    if not client or client.name ~= 'zls' then return end
-    if vim.bo[ev.buf].filetype ~= 'zig' then return end
+    -- preserve try catch treesitter highlight in zig
+    if vim.bo[ev.buf].filetype == 'zig' then
+      if vim.bo[ev.buf].filetype ~= 'zig' then return end
 
-    local token = ev.data.token
-    if token.type ~= 'keyword' then return end
+      local token = ev.data.token
+      if token.type ~= 'keyword' then return end
 
-    local captures = vim.treesitter.get_captures_at_pos(
-      ev.buf,
-      token.line,
-      token.start_col
-    )
+      local captures = vim.treesitter.get_captures(ev.buf, { token.line, token.start_col })
 
-    for _, capture in ipairs(captures) do
-      if capture.capture == 'keyword.exception' then
-        vim.lsp.semantic_tokens.highlight_token(
-          token,
-          ev.buf,
-          ev.data.client_id,
-          '@keyword.exception',
-          { priority = 128 }
-        )
-        return
+      for _, capture in ipairs(captures) do
+        if capture.capture == 'keyword.exception' then
+          vim.lsp.semantic_tokens.highlight_token(
+            token,
+            ev.buf,
+            ev.data.client_id,
+            '@keyword.exception',
+            { priority = 128 }
+          )
+          return
+        end
       end
+      return
+    end
+
+    -- highlight c3 `self` as a builtin
+    if vim.bo[ev.buf].filetype == 'c3' then
+      local token = ev.data.token
+      if token.type ~= 'parameter' then return end
+
+      local text = vim.api.nvim_buf_get_text(
+        ev.buf,
+        token.line,
+        token.start_col,
+        token.end_line,
+        token.end_col
+      )
+
+      if table.concat(text) ~= 'self' then return end
+
+      vim.lsp.semantic_tokens.highlight_token(
+        token,
+        ev.buf,
+        ev.data.client_id,
+        '@variable.builtin.c3',
+        { priority = 128 }
+      )
+      return
     end
   end
 })
