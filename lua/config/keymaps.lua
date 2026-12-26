@@ -7,12 +7,6 @@ map({ 'n', 'x' }, '<Down>', "v:count == 0 ? 'gj' : 'j'", { desc = 'Down', expr =
 map({ 'n', 'x' }, 'k', "v:count == 0 ? 'gk' : 'k'", { desc = 'Up', expr = true, silent = true })
 map({ 'n', 'x' }, '<Up>', "v:count == 0 ? 'gk' : 'k'", { desc = 'Up', expr = true, silent = true })
 
--- Move to window using the <ctrl> hjkl keys
-map('n', '<c-h>', '<c-w>h', { desc = 'Go to left window', remap = true, silent = true })
-map('n', '<c-j>', '<c-w>j', { desc = 'Go to lower window', remap = true, silent = true })
-map('n', '<c-k>', '<c-w>k', { desc = 'Go to upper window', remap = true, silent = true })
-map('n', '<c-l>', '<c-w>l', { desc = 'Go to right window', remap = true, silent = true })
-
 -- Resize window using <ctrl> arrow keys
 map('n', '<c-up>', ':resize +2<cr>', { desc = 'Increase window height', silent = true })
 map('n', '<c-down>', ':resize -2<cr>', { desc = 'Decrease window height', silent = true })
@@ -43,13 +37,6 @@ map({ 'n', 's' }, '<esc>', function()
   vim.cmd 'noh'
   return '<esc>'
 end, { expr = true, desc = 'Escape and clear hlsearch' })
-
--- Clear search, diff update and redraw
--- taken from runtime/lua/_editor.lua
-map('n', '<leader>ur',
-  ':nohlsearch<Bar>diffupdate<Bar>normal! <c-L><cr>',
-  { desc = 'Redraw / Clear hlsearch / Diff update' }
-)
 
 -- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
 map('n', 'n', "'Nn'[v:searchforward].'zv'", { expr = true, desc = 'Next search result', silent = true })

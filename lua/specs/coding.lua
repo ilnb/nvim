@@ -306,18 +306,22 @@ return {
       local map = vim.keymap.set
 
       local move = require 'nvim-treesitter-textobjects.move'
-      local move_tbl = { f = '@function.outer', c = '@class.outer', a = '@parameter.inner' }
-      local strs = { f = 'function', c = 'class', a = 'parameter' }
-      for key, capture in pairs(move_tbl) do
-        local str = strs[key]
-        map('n', ']' .. key, function() move.goto_next_start(capture, 'textobjects') end,
-          { desc = 'Next ' .. str .. ' start' })
-        map('n', ']' .. key:upper(), function() move.goto_next_end(capture, 'textobjects') end,
-          { desc = 'Next ' .. str .. ' end' })
-        map('n', '[' .. key, function() move.goto_previous_start(capture, 'textobjects') end,
-          { desc = 'Prev ' .. str .. ' start' })
-        map('n', '[' .. key:upper(), function() move.goto_previous_end(capture, 'textobjects') end,
-          { desc = 'Prev ' .. str .. ' end' })
+      local textobjects = {
+        { key = 'f', capture = '@function.outer',  name = 'function',  ends = true },
+        { key = 'c', capture = '@class.outer',     name = 'class',     ends = false }, -- ]C/[C reserved by multicursor
+        { key = 'a', capture = '@parameter.inner', name = 'parameter', ends = true },
+      }
+      for _, obj in ipairs(textobjects) do
+        map('n', ']' .. obj.key, function() move.goto_next_start(obj.capture, 'textobjects') end,
+          { desc = 'Next ' .. obj.name .. ' start' })
+        map('n', '[' .. obj.key, function() move.goto_previous_start(obj.capture, 'textobjects') end,
+          { desc = 'Prev ' .. obj.name .. ' start' })
+        if obj.ends then
+          map('n', ']' .. obj.key:upper(), function() move.goto_next_end(obj.capture, 'textobjects') end,
+            { desc = 'Next ' .. obj.name .. ' end' })
+          map('n', '[' .. obj.key:upper(), function() move.goto_previous_end(obj.capture, 'textobjects') end,
+            { desc = 'Prev ' .. obj.name .. ' end' })
+        end
       end
 
       local swap = require 'nvim-treesitter-textobjects.swap'
