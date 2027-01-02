@@ -257,7 +257,7 @@ create('FileType', {
   end
 })
 
--- load the markdown preview coee for markdown filetypes
+-- load the markdown preview code for markdown filetypes
 create('FileType', {
   pattern = 'markdown',
   callback = function()
